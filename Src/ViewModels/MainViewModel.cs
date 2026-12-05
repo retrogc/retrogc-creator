@@ -358,18 +358,19 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [RelayCommand(CanExecute = nameof(CanChangeCard))]
     private async Task OpenImageAsync()
     {
-        if (!await ConfirmDiscardAsync())
-            return;
-
         var files = await _dialogs.PickFilesAsync("Open a card image", false, null, "Card image", ["*.img.xz", "*.img"]);
         if (files.Count == 0)
             return;
 
         var image = files[0];
         var choice = await _dialogs.ChooseAsync("Open a card image",
-            $"{Path.GetFileName(image)}\n\nExtract it to a folder to edit and rebuild it, or just view it " +
-            "(unpacked to a temporary folder, read-only).",
-            ["Extract to a folder…", "Just view", "Cancel"]);
+            $"{Path.GetFileName(image)}\n\nExtract it to a folder to edit and rebuild it, just view it " +
+            "(unpacked to a temporary folder, read-only), or write it to a USB drive or SD card.",
+            ["Extract to a folder…", "Just view", "Write to USB…", "Cancel"]);
+
+        // Writing to USB keeps the current card open: only extracting or viewing replaces it.
+        if (choice is 0 or 1 && !await ConfirmDiscardAsync())
+            return;
 
         if (choice == 0)
         {
@@ -380,6 +381,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         else if (choice == 1)
         {
             await ViewImageAsync(image);
+        }
+        else if (choice == 2)
+        {
+            await _dialogs.ShowFlashAsync(image);
         }
     }
 
