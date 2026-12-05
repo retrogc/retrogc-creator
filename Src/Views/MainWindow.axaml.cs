@@ -70,7 +70,7 @@ public partial class MainWindow : Window, IDialogs
         {
             Title = title,
             AllowMultiple = false,
-            SuggestedStartLocation = await StartAsync(startFolder ?? _viewModel.CardRoot)
+            SuggestedStartLocation = await StartAsync(startFolder ?? _viewModel.PickerFolder)
         });
 
         return folders.FirstOrDefault()?.TryGetLocalPath();
@@ -89,7 +89,7 @@ public partial class MainWindow : Window, IDialogs
             Title = title,
             AllowMultiple = multiple,
             FileTypeFilter = types,
-            SuggestedStartLocation = await StartAsync(startFolder ?? _viewModel.CardRoot)
+            SuggestedStartLocation = await StartAsync(startFolder ?? _viewModel.PickerFolder)
         });
 
         return files.Select(f => f.TryGetLocalPath()).OfType<string>().ToList();

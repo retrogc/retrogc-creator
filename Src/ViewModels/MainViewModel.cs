@@ -76,6 +76,14 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     /// <summary>The image being viewed (read-only mode).</summary>
     [ObservableProperty] public partial string ViewedImage { get; set; } = string.Empty;
 
+    /// <summary>
+    /// Where file pickers start by default: the card's folder, or the viewed image's folder in
+    /// read-only mode (the card itself is in a temporary folder there).
+    /// </summary>
+    public string PickerFolder => IsReadOnly && ViewedImage.Length > 0
+        ? Path.GetDirectoryName(ViewedImage) ?? CardRoot
+        : CardRoot;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(WindowTitle), nameof(DefinitionName))]
     public partial string DefinitionPath { get; set; } = string.Empty;
@@ -435,7 +443,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
         var source = CardRoot;
         var start = IsReadOnly && ViewedImage.Length > 0
-            ? Path.GetDirectoryName(ViewedImage)
+            ? PickerFolder
             : Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(source));
         var destination = await _dialogs.PickFolderAsync("Duplicate the card into… (an empty folder: the new card's root)", start);
         if (destination is null)
