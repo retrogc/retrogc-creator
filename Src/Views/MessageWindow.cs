@@ -20,7 +20,7 @@ public sealed class MessageWindow : Window
     private MessageWindow(string title, string message, string[] options, IReadOnlyList<string>? items = null)
     {
         Title = title;
-        Width = 500;
+        Width = options.Length > 3 ? 620 : 500; // four buttons don't fit in 500
         SizeToContent = SizeToContent.Height;
         CanResize = false;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
